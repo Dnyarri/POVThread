@@ -52,17 +52,18 @@ POV-Ray Thread Git repositories: main `@Github`_ and mirror `@Gitflic`_
 # 1.26.20.8     Better Spinbox validation.
 # 1.29.26.6     Introducing draggable canvas to keep UI in line with "Averager".
 # 1.31.31.3     Cleanup and beautification.
+# 1.36.10.10    copy.deepcopy() replaced with custom comprehension,
+#               working ca. 3 times faster.
 
 __author__ = 'Ilya Razmanov'
 __copyright__ = '(c) 2024-2026 Ilya Razmanov'
 __credits__ = 'Ilya Razmanov'
 __license__ = 'unlicense'
-__version__ = '1.34.24.24'  # 'POV-Ray Thread' 24 Oct 2026, export modules v. 1
+__version__ = '1.36.10.10'  # 'POV-Ray Thread' 10 Dec 2026, export modules v. 1
 __maintainer__ = 'Ilya Razmanov'
 __email__ = 'ilyarazmanov@gmail.com'
 __status__ = 'Production'
 
-from copy import deepcopy
 from pathlib import Path
 from random import randbytes
 from time import ctime
@@ -125,6 +126,7 @@ def UINormal() -> None:
         if widget.winfo_class() in ('Label',):
             widget['cursor'] = 'arrow'
     info_string.config(text=info_normal['txt'], foreground=info_normal['fg'], background=info_normal['bg'])
+    sortir.iconphoto(True, main_icon)
     sortir.update()
 
 
@@ -137,6 +139,7 @@ def UIBusy() -> None:
         if widget.winfo_class() == 'Button':
             widget['cursor'] = 'arrow'
     info_string.config(text=info_busy['txt'], foreground=info_busy['fg'], background=info_busy['bg'])
+    sortir.iconphoto(True, dull_icon)
     sortir.update()
 
 
@@ -266,8 +269,7 @@ def GetSource(event=None) -> None:
         raise ValueError('Extension not recognized')
 
     # ↓ Creating deep copy of source 3D list
-    #   to avoid accumulating repetitive filtering.
-    result_image = deepcopy(source_image)
+    result_image = [[[channel for channel in pixel] for pixel in row] for row in source_image]
 
     """ ┌───────────────┐
         │ Viewing image │
@@ -606,8 +608,14 @@ info_busy = {
     ╚═══════════╝ """
 sortir = Tk()
 """Main dialog window."""
-sortir.iconphoto(True, PhotoImage(data=b''.join(('P6\n3 16\n255\n'.encode(encoding='ascii'), randbytes(3 * 16 * 3)))))
-sortir.title(product_name)
+sortir.title(f'{product_name} | VidWindow')
+
+main_icon = PhotoImage(data=b''.join(('P6\n3 16\n255\n'.encode(encoding='ascii'), randbytes(3 * 16 * 3))))
+"""Application icon in normal state."""
+dull_icon = PhotoImage(data=b''.join(('P5\n3 16\n255\n'.encode(encoding='ascii'), randbytes(3 * 16 * 1))))
+"""Application icon in busy state."""
+
+sortir.iconphoto(True, main_icon)
 
 validate_entry = sortir.register(valiDig)
 

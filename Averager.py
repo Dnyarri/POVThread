@@ -68,17 +68,18 @@ POV-Ray Thread Git repositories: main `@Github`_ and mirror `@Gitflic`_
 # 4.34.9.9      Changed GUI from single window to modular to improve screen usage.
 # 4.34.14.4     Substantial internal changes in GUI code, including windows restructure.
 # 4.34.17.21    Gradually moving common binding and properties to dictionaries.
+# 4.36.10.10    copy.deepcopy() replaced with custom comprehension,
+#               working ca. 3 times faster.
 
 __author__ = 'Ilya Razmanov'
 __copyright__ = '(c) 2024-2026 Ilya Razmanov'
 __credits__ = 'Ilya Razmanov'
 __license__ = 'unlicense'
-__version__ = '4.34.24.24'  # 'Averager' 24 Oct 2026, 'filter' v. 4
+__version__ = '4.36.10.10'  # 'Averager' 10 Dec 2026, 'filter' v. 4
 __maintainer__ = 'Ilya Razmanov'
 __email__ = 'ilyarazmanov@gmail.com'
 __status__ = 'Production'
 
-from copy import deepcopy
 from pathlib import Path
 from random import randbytes  # Used for random icon only
 from time import ctime, time
@@ -140,6 +141,7 @@ def UINormal() -> None:
         check_keep_alpha['state'] = 'disabled'
     whoever['cursor'] = sortir['cursor'] = zanyato['cursor'] = ''
     zanyato['state'] = 'normal'
+    sortir.iconphoto(True, main_icon)
     sortir.update()
 
 
@@ -155,6 +157,7 @@ def UIBusy() -> None:
     except TclError:
         whoever['cursor'] = sortir['cursor'] = zanyato['cursor'] = 'watch'
     zanyato['state'] = 'disabled'
+    sortir.iconphoto(True, dull_icon)
     sortir.update()
 
 
@@ -299,9 +302,13 @@ def GetSource(event=None) -> None:
     if logging:
         whoever.clipboard_append(f'{operation} {timing}\n')
 
-    # ↓ Creating deep copy of source 3D list
-    #   to avoid accumulating repetitive filtering.
-    result_image = deepcopy(source_image)
+    """ ┌─────────────────────────────────────────────┐
+        │ Creating deep copy of source 3D list        │
+        │ to avoid accumulating repetitive filtering. │
+        │ Comprehension works ca. 3 times faster ┌────┘
+        │ than copy.deepcopy(). ┌────────────────┘
+        └───────────────────────┘ """
+    result_image = [[[channel for channel in pixel] for pixel in row] for row in source_image]
 
     """ ┌───────────────┐
         │ Viewing image │
@@ -687,7 +694,7 @@ def turnLogging(event=None):
     global logging
     logging = not logging
     whoever.clipboard_clear()
-    whoever.focus_set()
+    info_string.config(text=f'{operation} time: {round(timing, 3)} sec (journal {"ON" if logging else "OFF"})')
 
 
 """ ╒══════════════╕
@@ -839,7 +846,13 @@ info_busy = {
 sortir = Tk()
 """Main dialog window, containing ``frame_preview`` Frame."""
 sortir.title(f'{product_name} | VidWindow')
-sortir.iconphoto(True, PhotoImage(data=b''.join(('P6\n3 16\n255\n'.encode(encoding='ascii'), randbytes(3 * 16 * 3)))))
+
+main_icon = PhotoImage(data=b''.join(('P6\n3 16\n255\n'.encode(encoding='ascii'), randbytes(3 * 16 * 3))))
+"""Application icon in normal state."""
+dull_icon = PhotoImage(data=b''.join(('P5\n3 16\n255\n'.encode(encoding='ascii'), randbytes(3 * 16 * 1))))
+"""Application icon in busy state."""
+
+sortir.iconphoto(True, main_icon)
 
 validate_entry = sortir.register(valiDig)
 """Name of ``validatecommand`` option for entries and spinboxes."""
