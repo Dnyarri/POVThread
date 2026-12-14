@@ -126,7 +126,7 @@ def ShowHelp(event=None) -> None:
     showinfo(
         title=f'{product_name} quick help',
         message=f'{product_name} {__version__} is a program averaging image pixels in a row until threshold of maximal difference between source and average hit, then repeating the same in a column.\nMain GUI functions are listed below:',
-        detail=f'{help_str}\nInfo bar:\n Ctrl+Click copies last operation timing to clipboard;\n Alt+Click starts/stops continuous copying for every operation.\n\nRunning under Python  {VER}, free threading is {NOGIL}, PyPNM {__version__} {SUBVERSION}',
+        detail=f'{help_str}\nInfo bar:\n Ctrl+Click copies last operation timing to clipboard;\n Alt+Click starts/stops continuous copying for every operation.\n\nRunning under Python  {VER}, free threading is {NOGIL}, PyPNM {__version__} {PYPNM_SUBVERSION}',
     )
 
 
@@ -734,6 +734,8 @@ color_mode_str = ' '
 """Image color mode info."""
 
 # ↓ Info for debugging and help
+NOGIL: bool
+"""Whether Python is detected by main program as free-threaded."""
 try:
     from sys import _is_gil_enabled  # whether free threading EXIST in this Python version
 
@@ -749,9 +751,9 @@ except ImportError:
     VER = 'Unknown'
 
 try:
-    from pypnm import SUBVERSION
+    from pypnm import SUBVERSION as PYPNM_SUBVERSION
 except ImportError:
-    SUBVERSION = 'Unknown'
+    PYPNM_SUBVERSION = 'Unknown'
 
 operation = f'Start Python {VER} {NOGIL=}'
 """Name of most recent operation timing was calculated for."""
